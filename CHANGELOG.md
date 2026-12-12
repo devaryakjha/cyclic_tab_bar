@@ -1,3 +1,9 @@
+## Unreleased
+
+* Keep page state with the correct tab when looping changes or keyed pages
+  move. Previously a kept-alive text field could show a neighbouring draft.
+* Refresh loop previews when only `loopSentinelBuilder` changes.
+
 ## 1.0.4 - 2026-07-09
 
 * Add package metadata and GitHub Actions release automation.

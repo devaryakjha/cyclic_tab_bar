@@ -28,6 +28,11 @@ to let a swipe past the last page continue to the first and vice versa; a
 paired `CyclicTabBar` follows the wrap. Pages that cannot be built twice
 (a `GlobalKey`, a single-instance controller) need `loopSentinelBuilder`.
 
+Switching `loop` on or off keeps mounted and kept-alive page state with its
+logical tab. If pages can change order, give each page a unique, stable key
+such as `ValueKey(document.id)`. Unkeyed pages follow their logical index.
+The controller still selects by index.
+
 ## Install
 
 ```yaml

@@ -3864,7 +3864,11 @@ class _TabBarViewState extends State<CyclicTabBarView> {
         widget.children.length != oldWidget.children.length;
     // While a warp is under way, we stop updating the tab page contents.
     // This is tracked in https://github.com/flutter/flutter/issues/31269.
-    if ((widget.children != oldWidget.children || loopChanged) &&
+    final bool previewChanged =
+        _loops && widget.loopSentinelBuilder != oldWidget.loopSentinelBuilder;
+    if ((widget.children != oldWidget.children ||
+            loopChanged ||
+            previewChanged) &&
         _warpUnderwayCount == 0) {
       _updateChildren();
     }
@@ -3886,9 +3890,17 @@ class _TabBarViewState extends State<CyclicTabBarView> {
   }
 
   void _updateChildren() {
-    final List<Widget> pages = widget.children.map<Widget>((Widget child) {
-      return Semantics(role: SemanticsRole.tabPanel, child: child);
-    }).toList();
+    // PageView moves kept-alive elements by their outer keys. A sentinel
+    // shifts every physical slot, so identify real pages before adding it.
+    // Wrap child keys so a GlobalKey is only mounted on the child itself.
+    final List<Widget> pages = <Widget>[
+      for (final (index, child) in widget.children.indexed)
+        Semantics(
+          key: ValueKey<Object>(child.key ?? index),
+          role: SemanticsRole.tabPanel,
+          child: child,
+        ),
+    ];
     if (_loops) {
       final int lastIndex = widget.children.length - 1;
       Widget sentinel(int index) {
@@ -3916,10 +3928,21 @@ class _TabBarViewState extends State<CyclicTabBarView> {
 
       // Sentinels are only ever on screen mid-swipe, and never the current
       // page, so they stay out of the semantics tree.
-      pages.insert(0, ExcludeSemantics(child: sentinel(lastIndex)));
-      pages.add(ExcludeSemantics(child: sentinel(0)));
+      pages.insert(
+        0,
+        ExcludeSemantics(
+          key: const ValueKey<String>('leading'),
+          child: sentinel(lastIndex),
+        ),
+      );
+      pages.add(
+        ExcludeSemantics(
+          key: const ValueKey<String>('trailing'),
+          child: sentinel(0),
+        ),
+      );
     }
-    _childrenWithKey = KeyedSubtree.ensureUniqueKeysForList(pages);
+    _childrenWithKey = pages;
   }
 
   void _handleTabControllerAnimationTick() {

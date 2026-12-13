@@ -7,6 +7,13 @@ fixed-width indicator support.
 normal Material tab API while adding package-owned behavior where Flutter does
 not expose an extension point.
 
+[View on pub.dev](https://pub.dev/packages/cyclic_tab_bar) · [Run the example](example/lib/main.dart)
+
+Pull right from Overview to reveal Settings. Pull left from Settings to
+return to the first tab. The selection stays on Overview.
+
+![The tab strip wrapping from Overview to Settings and back](doc/edge-scroll.gif)
+
 ## Features
 
 - `CyclicTabBar` extends a scrollable tab strip past either edge so users can
